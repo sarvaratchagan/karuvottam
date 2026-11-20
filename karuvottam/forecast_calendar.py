@@ -67,6 +67,9 @@ FORECAST_CSV_COLUMNS = (
 class ForecastCalendarEntry:
     forecast: ForecastEntry
     tamil_date: str
+    tamil_month_name: str
+    tamil_day: int
+    tamil_year: int
 
     @property
     def category_tamil(self) -> str:
@@ -97,6 +100,10 @@ class ForecastCalendarEntry:
 class ForecastCalendarPeriod:
     title: str
     entries: tuple[ForecastCalendarEntry, ...]
+
+    @property
+    def key(self) -> str:
+        return self.start_date.strftime('%Y-%m')
 
     @property
     def start_date(self):
@@ -169,15 +176,19 @@ class ForecastCalendarService:
     ) -> ForecastCalendarView:
         if mode not in VIEW_MODES:
             raise ValueError(f'unsupported forecast calendar view: {mode}')
-        entries = tuple(
-            ForecastCalendarEntry(
-                forecast=entry,
-                tamil_date=self.calendar_rule.from_gregorian(
-                    entry.target_date
-                ).format_tamil(),
+        entries_list = []
+        for entry in timeline.entries:
+            tamil_date = self.calendar_rule.from_gregorian(entry.target_date)
+            entries_list.append(
+                ForecastCalendarEntry(
+                    forecast=entry,
+                    tamil_date=tamil_date.format_tamil(),
+                    tamil_month_name=tamil_date.month_name,
+                    tamil_day=tamil_date.day,
+                    tamil_year=tamil_date.year,
+                )
             )
-            for entry in timeline.entries
-        )
+        entries = tuple(entries_list)
         if mode == 'day':
             periods = tuple(
                 ForecastCalendarPeriod(

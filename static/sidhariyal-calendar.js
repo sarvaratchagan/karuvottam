@@ -2,7 +2,7 @@
 document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-sid-open], [data-sid-close]');
   if (!button) return;
-  const card = button.closest('.sid-calendar-day');
+  const card = button.closest('[data-calendar-card], .sid-calendar-day');
   if (!card) return;
   const front = card.querySelector('[data-sid-front]');
   const back = card.querySelector('[data-sid-back]');

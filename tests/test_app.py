@@ -255,22 +255,53 @@ def test_prediction_table_has_expected_number_of_rows(client, mode, expected_row
     assert 'daily-timeline-1.0' in html
 
 
-@pytest.mark.parametrize(
-    ('view', 'card_count'),
-    [('week', 26), ('month', 7)],
-)
-def test_prediction_calendar_supports_week_and_month_views(
-    client, view, card_count
-):
-    response = client.get(f'/prediction?year=2026&mode=aadi&view={view}')
+def test_prediction_calendar_supports_week_view(client):
+    response = client.get('/prediction?year=2026&mode=aadi&view=week')
     html = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert html.count('class="forecast-period-card"') == card_count
+    assert html.count('class="forecast-period-card"') == 26
     assert 'மழை வகை' in html
     assert 'மழை நிகழ்தகவு' in html
     assert 'கணிப்பு முறை' in html
     assert 'தரவு இல்லாத நாட்கள்' in html
+
+
+def test_prediction_month_view_renders_selected_calendar_grid(client):
+    first = client.get('/prediction?year=2026&mode=aadi&view=month')
+    january = client.get(
+        '/prediction?year=2026&mode=aadi&view=month&month=2027-01'
+    )
+    first_html = first.get_data(as_text=True)
+    january_html = january.get_data(as_text=True)
+
+    assert first.status_code == 200
+    assert first_html.count('class="forecast-month-panel"') == 1
+    assert first_html.count('class="month-day-card ') == 11
+    assert 'டிசம்பர் 2026' in first_html
+    assert 'காலண்டர் அடையாளக் குறியீடுகள்' in first_html
+    assert 'மாதக் கணக்கீட்டு நெறிமுறை' in first_html
+    assert '/static/sidhariyal-calendar.js' in first_html
+    assert 'data-calendar-card' in first_html
+    assert 'நேர விவரம்' in first_html
+    assert '<abbr title="சூரிய உதயம்">சூ.உ</abbr>' in first_html
+    assert 'திதி முடிவு' in first_html
+
+    assert january.status_code == 200
+    assert january_html.count('class="month-day-card ') == 31
+    assert 'aria-current="date"' in january_html
+    assert 'ஜனவரி 2027' in january_html
+
+
+def test_prediction_month_view_explains_invalid_month(client):
+    response = client.get(
+        '/prediction?year=2026&mode=aadi&view=month&month=invalid'
+    )
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'மாதத் தேர்வு செல்லாது; முதல் மாதம் காட்டப்படுகிறது.' in html
+    assert 'டிசம்பர் 2026' in html
 
 
 def test_prediction_csv_exports_traceable_no_data_rows(client, monkeypatch):
