@@ -899,7 +899,8 @@ def calendar_view():
 
 @app.route('/sidhariyal-calendar')
 def sidhariyal_calendar_view():
-    today = date.today()
+    profile = selected_location_profile()
+    today = datetime.now(ZoneInfo(profile.timezone_name)).date()
     calendar_service = SidhariyalCalendar()
     current = calendar_service.from_gregorian(today)
     year = requested_year(current.year)
@@ -912,7 +913,6 @@ def sidhariyal_calendar_view():
         month = current.month if year == current.year else 1
         add_ui_notice('மாதம் செல்லாது; இயல்புநிலை மாதம் காட்டப்படுகிறது.')
     calendar = calendar_service.build(year, month)
-    profile = selected_location_profile()
     elevation = (profile.location.elevation_m if profile.location and
                  profile.location.elevation_m is not None else settings.elevation_m)
     almanac = CalendarAlmanac(profile.latitude, profile.longitude, elevation,

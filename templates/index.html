@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#1b4332">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/static/icons/icon-192.png" sizes="192x192" type="image/png">
     <script src="/static/pwa.js" defer></script>
     <title>கருவோட்டம் | மழை ஆய்வு தளம்</title>
@@ -38,6 +39,7 @@
                 </div>
             </div>
             <aside class="hero-state">
+                <img class="hero-brand-art" src="/static/brand/karuvottam-artwork.png" alt="மேகம், மழை, இலைகள் இணைந்த கருவோட்டம் சின்னம்" width="512" height="512" decoding="async">
                 <span class="status-chip {{'verified' if dashboard.window.state == 'active' else 'pending'}}"><i></i>{{dashboard.window.state_tamil}}</span>
                 <small>சாளர நிலை / Window status</small>
                 <strong>{{'செயலில்' if dashboard.window.state == 'active' else 'வரவிருக்கும்'}}</strong>
@@ -61,7 +63,7 @@
 
             <div class="status-grid research-status-grid">
                 <article class="status-card research-card">
-                    <div class="metric-heading"><span>செயலில் உள்ள இடம்</span><b aria-hidden="true">⌖</b></div>
+                    <div class="metric-heading"><span>செயலில் உள்ள இடம்</span><b aria-hidden="true"><svg aria-hidden="true" class="ui-icon"><use href="/static/icons/ui-icons.svg#pin"></use></svg></b></div>
                     <small>Location &amp; topography</small>
                     <h3>{{dashboard.location_name}}</h3>
                     <p class="metric-value">{{'%.4f'|format(dashboard.latitude)}}° N, {{'%.4f'|format(dashboard.longitude)}}° E</p>
@@ -74,7 +76,7 @@
                 </article>
 
                 <article class="status-card research-card">
-                    <div class="metric-heading"><span>கருவோட்டக் காலம்</span><b aria-hidden="true">◐</b></div>
+                    <div class="metric-heading"><span>கருவோட்டக் காலம்</span><b aria-hidden="true"><svg aria-hidden="true" class="ui-icon"><use href="/static/icons/ui-icons.svg#moon"></use></svg></b></div>
                     <small>Lunar synchrony &amp; astro trace</small>
                     <h3>{{dashboard.window.window.trigger_event.event_type_tamil}}</h3>
                     <p class="metric-value">{{dashboard.window.window.duration_hours|int}} மணி</p>
@@ -87,7 +89,7 @@
                 </article>
 
                 <article class="status-card research-card">
-                    <div class="metric-heading"><span>சமீபத்திய வானிலைத் தரவு</span><b aria-hidden="true">☂</b></div>
+                    <div class="metric-heading"><span>சமீபத்திய வானிலைத் தரவு</span><b aria-hidden="true"><svg aria-hidden="true" class="ui-icon"><use href="/static/icons/ui-icons.svg#rain"></use></svg></b></div>
                     <small>Stored weather observation</small>
                     {% if dashboard.latest_observation %}
                         <h3>{{dashboard.latest_observation.observed_at_local|dashboard_datetime}}</h3>
@@ -106,7 +108,7 @@
                 </article>
 
                 <article class="status-card research-card">
-                    <div class="metric-heading"><span>கடைசி முன்னறிவிப்பு</span><b aria-hidden="true">⌁</b></div>
+                    <div class="metric-heading"><span>கடைசி முன்னறிவிப்பு</span><b aria-hidden="true"><svg aria-hidden="true" class="ui-icon"><use href="/static/icons/ui-icons.svg#forecast"></use></svg></b></div>
                     <small>Algorithmic forecast run</small>
                     {% if dashboard.latest_forecast %}
                         <h3>{{'ஆடி' if dashboard.latest_forecast.season_type == 'aadi' else 'மார்கழி'}} {{dashboard.latest_forecast.season_year}}</h3>
@@ -125,7 +127,7 @@
             </div>
 
             <aside class="research-advisory" aria-label="ஆய்வு குறிப்பு மற்றும் எச்சரிக்கைகள்" aria-live="polite">
-                <span class="advisory-icon" aria-hidden="true">◇</span>
+                <span class="advisory-icon" aria-hidden="true"><svg aria-hidden="true" class="ui-icon"><use href="/static/icons/ui-icons.svg#shield"></use></svg></span>
                 <div>
                     <h3>ஆய்வு குறிப்பு மற்றும் முக்கிய எச்சரிக்கைகள் <span>Research advisory</span></h3>
                     {% if dashboard.warnings %}<ul>{% for warning in dashboard.warnings %}<li>{{warning}}</li>{% endfor %}</ul>{% else %}<p>உடனடி நடவடிக்கை தேவைப்படும் பயன்பாட்டு எச்சரிக்கை இல்லை.</p>{% endif %}
@@ -140,10 +142,10 @@
                 <span class="module-count">4 தொகுதிகள்</span>
             </div>
             <div class="module-grid">
-                <a class="module-card" href="/calendar?year={{selected_year}}{{selected_location.query}}"><span class="module-icon">▣</span><small>தொகுதி F2</small><h3>கருவோட்டக் காலண்டர்</h3><p>ஆடி மற்றும் மார்கழி சாளரங்கள், சந்திரத் தூண்டுதல் மற்றும் விதிப் பதிவேடு.</p><b>காலண்டரைத் திற →</b></a>
-                <a class="module-card" href="/prediction?year={{selected_year}}&mode=aadi{{selected_location.query}}"><span class="module-icon">▥</span><small>தொகுதி F3</small><h3>180 நாள் முன்னறிவிப்பு</h3><p>ஆதாரம், தரம் மற்றும் வெளியீட்டு நிலையைத் தெளிவாகக் காட்டும் ஆய்வுக் காலவரிசை.</p><b>ஆய்வைத் திற →</b></a>
-                <a class="module-card" href="/observations?{{selected_location.query[1:]}}"><span class="module-icon">⌁</span><small>தொகுதி F4</small><h3>அவதானிப்புத் தரவு</h3><p>சேமிக்கப்பட்ட மூலப் பதிவுகள், interpolation மற்றும் இடைவெளி ஆய்வு.</p><b>தரவை ஆய்வு செய் →</b></a>
-                <a class="module-card" href="/events?year={{selected_year}}{{selected_location.query}}"><span class="module-icon">◎</span><small>தொகுதி F5</small><h3>நிகழ்வு ஆதாரம்</h3><p>புயல் பாதைகள், இலக்கு இடத் தாக்கம் மற்றும் வரலாற்று மழை தொடர்புகள்.</p><b>நிகழ்வுகளைப் பார் →</b></a>
+                <a class="module-card" href="/calendar?year={{selected_year}}{{selected_location.query}}"><span class="module-icon" aria-hidden="true"><svg aria-hidden="true" class="ui-icon"><use href="/static/icons/ui-icons.svg#calendar"></use></svg></span><small>தொகுதி F2</small><h3>கருவோட்டக் காலண்டர்</h3><p>ஆடி மற்றும் மார்கழி சாளரங்கள், சந்திரத் தூண்டுதல் மற்றும் விதிப் பதிவேடு.</p><b>காலண்டரைத் திற →</b></a>
+                <a class="module-card" href="/prediction?year={{selected_year}}&mode=aadi{{selected_location.query}}"><span class="module-icon" aria-hidden="true"><svg aria-hidden="true" class="ui-icon"><use href="/static/icons/ui-icons.svg#forecast"></use></svg></span><small>தொகுதி F3</small><h3>180 நாள் முன்னறிவிப்பு</h3><p>ஆதாரம், தரம் மற்றும் வெளியீட்டு நிலையைத் தெளிவாகக் காட்டும் ஆய்வுக் காலவரிசை.</p><b>ஆய்வைத் திற →</b></a>
+                <a class="module-card" href="/observations?{{selected_location.query[1:]}}"><span class="module-icon" aria-hidden="true"><svg aria-hidden="true" class="ui-icon"><use href="/static/icons/ui-icons.svg#chart"></use></svg></span><small>தொகுதி F4</small><h3>அவதானிப்புத் தரவு</h3><p>சேமிக்கப்பட்ட மூலப் பதிவுகள், interpolation மற்றும் இடைவெளி ஆய்வு.</p><b>தரவை ஆய்வு செய் →</b></a>
+                <a class="module-card" href="/events?year={{selected_year}}{{selected_location.query}}"><span class="module-icon" aria-hidden="true"><svg aria-hidden="true" class="ui-icon"><use href="/static/icons/ui-icons.svg#storm"></use></svg></span><small>தொகுதி F5</small><h3>நிகழ்வு ஆதாரம்</h3><p>புயல் பாதைகள், இலக்கு இடத் தாக்கம் மற்றும் வரலாற்று மழை தொடர்புகள்.</p><b>நிகழ்வுகளைப் பார் →</b></a>
             </div>
         </section>
 

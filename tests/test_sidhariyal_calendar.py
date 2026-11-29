@@ -1,5 +1,8 @@
-from datetime import date
+from datetime import date, datetime, timezone
+from unittest.mock import Mock
+from zoneinfo import ZoneInfo
 
+import app as app_module
 from app import app
 from karuvottam.sidhariyal_calendar import SidhariyalCalendar
 
@@ -39,3 +42,23 @@ def test_month_page_shows_source_and_projection_notice():
         assert 'https://sidhariyal.org/sidhariyalmonthycalendar' in page
         projected = client.get('/sidhariyal-calendar?year=2030&month=8').get_data(as_text=True)
         assert 'துல்லிய ஒற்றுமை உறுதி செய்யப்படவில்லை' in projected
+
+
+def test_month_page_uses_location_date_at_local_year_rollover(monkeypatch):
+    instant = datetime(2026, 3, 20, 20, tzinfo=timezone.utc)
+    server_date = Mock()
+    server_date.today.return_value = instant.date()
+    clock = Mock()
+    clock.now.side_effect = instant.astimezone
+    monkeypatch.setattr(app_module, 'date', server_date)
+    monkeypatch.setattr(app_module, 'datetime', clock)
+
+    with app.test_client() as client:
+        response = client.get('/sidhariyal-calendar')
+
+    assert response.status_code == 200
+    clock.now.assert_called_once_with(ZoneInfo('Asia/Kolkata'))
+    page = response.get_data(as_text=True)
+    assert '<h1>சித்திரை 2026</h1>' in page
+    today_cell = page.split('aria-current="date"', 1)[1]
+    assert 'datetime="2026-03-21"' in today_cell.split('</time>', 1)[0]

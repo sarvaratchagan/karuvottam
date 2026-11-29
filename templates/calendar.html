@@ -6,21 +6,22 @@
     <meta name="theme-color" content="#245f3d">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/static/icons/icon-192.png" sizes="192x192" type="image/png">
     <script src="/static/pwa.js" defer></script>
     <title>கருவோட்டக் காலண்டர்</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="research-page">
+<body class="research-page seasonal-calendar-page">
 <a class="skip-link" href="#main-content">முக்கிய உள்ளடக்கத்திற்குச் செல்ல</a>
 {% from '_research_header.html' import research_header with context %}
 {{research_header('calendar', 'கருவோட்டக் காலண்டர்', selected_year)}}
 <main class="wrap" id="main-content" tabindex="-1">
     <header class="calendar-header page-intro">
         <div>
-            <div class="eyebrow">விதி மற்றும் மூலத்துடன்</div>
+            <div class="eyebrow">பருவச் சாளரங்கள் · {{selected_year}}</div>
             <h1>கருவோட்டக் காலண்டர்</h1>
-            <p>{{selected_year}} ஆண்டிற்கான ஆடி மற்றும் மார்கழி கண்காணிப்புச் சாளரங்கள்</p>
+            <p>ஆடி மற்றும் மார்கழி கண்காணிப்புச் சாளரங்களின் நேர எல்லைகள்</p>
         </div>
         <form action="/calendar" method="get" aria-label="காலண்டர் ஆண்டு தேர்வு">
             {% if selected_location.location %}<input type="hidden" name="location" value="{{selected_location.location.id}}">{% endif %}
@@ -30,7 +31,7 @@
         </form>
     </header>
 
-    <p class="foot"><a href="/sidhariyal-calendar?year={{selected_year}}{{selected_location.query}}">சித்தறியல் தேதிகளுடன் மாத நாட்காட்டியைப் பார்க்க →</a></p>
+    <p class="calendar-month-link"><a href="/sidhariyal-calendar?year={{selected_year}}{{selected_location.query}}">சித்தறியல் மாத நாட்காட்டியைப் பார்க்க →</a></p>
 
     {% if ui_notice %}<section class="warnings" role="status"><p>{{ui_notice}}</p></section>{% endif %}
 
@@ -38,6 +39,7 @@
         <section class="warnings" role="status"><p>{{calendar.persistence_warning}}</p></section>
     {% endif %}
 
+    <div class="calendar-rule-banner"><b>நேர எல்லை</b><span>தொடக்கம் சேர்க்கப்படும்; முடிவு சேர்க்கப்படாது. எல்லா நேரங்களும் {{selected_location.timezone_name}} நேரப்படி.</span></div>
     <section class="calendar-grid" aria-label="கருவோட்டச் சாளரங்கள்">
         {% for item in calendar.windows %}
             {% set window = item.window %}
@@ -45,19 +47,22 @@
             <article class="calendar-card calendar-card-{{window.season_type}}">
                 <div class="calendar-card-title">
                     <div>
-                        <span class="tag">{{window.season_name_tamil}} கருவோட்டம்</span>
-                        <h2>{{window.duration_hours // 24}} முழு நாட்கள்</h2>
+                        <span class="tag">சாளரம் {{'01' if window.season_type == 'aadi' else '02'}} · {{window.duration_hours // 24}} நாட்கள்</span>
+                        <h2>{{window.season_name_tamil}} கருவோட்டம்</h2>
                     </div>
                     <span class="phase phase-{{event.event_type}}">{{event.event_type_tamil}}</span>
                 </div>
 
-                <dl class="trace-list">
-                    <div><dt>தமிழ் மாதத் தொடக்கம்</dt><dd>{{item.tamil_month_start.strftime('%d-%m-%Y')}} 00:00</dd></div>
+                <div class="calendar-window-times">
+                    <div><small>கருவோட்டம் தொடக்கம்</small><b>{{window.start_datetime_local.strftime('%d-%m-%Y')}}</b><span>{{window.start_datetime_local.strftime('%H:%M:%S %Z')}}</span></div>
+                    <div><small>கருவோட்டம் முடிவு</small><b>{{window.end_datetime_local.strftime('%d-%m-%Y')}}</b><span>{{window.end_datetime_local.strftime('%H:%M:%S %Z')}}</span></div>
+                </div>
+
+                <dl class="trace-list calendar-evidence">
+                    <div><dt>திட்ட விதிப்படி மாதத் தொடக்கம்</dt><dd>{{item.tamil_month_start.strftime('%d-%m-%Y')}} 00:00</dd></div>
                     <div><dt>தேர்ந்தெடுத்த சந்திர நிகழ்வு</dt><dd>{{event.event_type_tamil}}</dd></div>
                     <div><dt>நிகழ்வு — உள்ளூர் நேரம்</dt><dd>{{event.event_datetime_local.strftime('%d-%m-%Y %H:%M:%S %Z')}}</dd></div>
                     <div><dt>நிகழ்வு — UTC</dt><dd>{{event.event_datetime_utc.strftime('%d-%m-%Y %H:%M:%S UTC')}}</dd></div>
-                    <div class="trace-highlight"><dt>சாளரத் தொடக்கம் — சேர்க்கப்படும்</dt><dd>{{window.start_datetime_local.strftime('%d-%m-%Y %H:%M:%S')}}</dd></div>
-                    <div class="trace-highlight"><dt>சாளர முடிவு — சேர்க்கப்படாது</dt><dd>{{window.end_datetime_local.strftime('%d-%m-%Y %H:%M:%S')}}</dd></div>
                     <div><dt>சரியான கால அளவு</dt><dd>{{window.duration_hours}} மணி</dd></div>
                     <div><dt>கணக்கீட்டு மூலம்</dt><dd>{{event.source}} {{event.calculation_version}}</dd></div>
                     <div><dt>விதி / தர நிலை</dt><dd>{{window.rule_version}} · {{event.quality_flag|quality_tamil}}</dd></div>

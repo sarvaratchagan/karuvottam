@@ -5,22 +5,25 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#245f3d">
     <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/static/icons/icon-192.png" sizes="192x192" type="image/png">
     <script src="/static/pwa.js" defer></script>
     <script src="/static/sidhariyal-calendar.js" defer></script>
     <title>{{calendar.month_name}} {{calendar.year}} · சித்தறியல் மாதக் காலண்டர்</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="research-page">
+<body class="research-page sid-calendar-page">
 <a class="skip-link" href="#main-content">முக்கிய உள்ளடக்கத்திற்குச் செல்ல</a>
 {% from '_research_header.html' import research_header with context %}
 {{research_header('sidhariyal-calendar', 'சித்தறியல் மாதக் காலண்டர்', selected_year)}}
 <main class="wrap" id="main-content" tabindex="-1">
     <header class="page-intro sid-calendar-intro">
         <div>
-            <div class="eyebrow">சித்தறியல் தேதிகளுடன்</div>
+            <div class="eyebrow">சித்தறியல் மாத நாட்காட்டி <span aria-hidden="true">/</span> வானியல் நேரங்கள்</div>
             <h1>{{calendar.month_name}} {{calendar.year}}</h1>
-            <p>{{calendar.start.strftime('%d-%m-%Y')}} முதல் {{end_inclusive.strftime('%d-%m-%Y')}} வரை</p>
+            <p class="sid-calendar-range">{{calendar.start.strftime('%d-%m-%Y')}} – {{end_inclusive.strftime('%d-%m-%Y')}}</p>
+            <p class="sid-calendar-place">{{selected_location.name}} · {{selected_location.timezone_name}} நேரம்</p>
         </div>
         <form action="/sidhariyal-calendar" method="get" class="sid-calendar-form" aria-label="மாதம் மற்றும் ஆண்டு தேர்வு">
             {% if selected_location.location %}<input type="hidden" name="location" value="{{selected_location.location.id}}">{% endif %}
@@ -32,26 +35,34 @@
             <label for="sid-year"><span>ஆண்டு</span>
                 <input id="sid-year" type="number" name="year" min="2015" max="2100" value="{{calendar.year}}">
             </label>
-            <button type="submit">காட்டு</button>
+            <button type="submit">மாதத்தைக் காட்டு</button>
         </form>
     </header>
 
     {% if ui_notice %}<section class="warnings" role="status"><p>{{ui_notice}}</p></section>{% endif %}
-    <div class="sid-calendar-toolbar">
+    <div class="sid-calendar-toolbar" aria-label="மாத வழிசெலுத்தல்">
         {% if calendar.previous_year >= 2015 %}<a href="/sidhariyal-calendar?year={{calendar.previous_year}}&month={{calendar.previous_month}}{{selected_location.query}}" aria-label="முந்தைய மாதம்">← முந்தைய மாதம்</a>{% else %}<span></span>{% endif %}
+        <span class="sid-calendar-current">{{calendar.month_name}} · {{calendar.year}}</span>
         {% if calendar.next_year <= 2100 %}<a href="/sidhariyal-calendar?year={{calendar.next_year}}&month={{calendar.next_month}}{{selected_location.query}}" aria-label="அடுத்த மாதம்">அடுத்த மாதம் →</a>{% endif %}
     </div>
 
     <section class="card sid-calendar-section" aria-label="{{calendar.month_name}} {{calendar.year}} மாத நாட்காட்டி">
-        <p class="sid-calendar-mobile-hint">ஒவ்வொரு நாளின் நேர விவரத்தை அதன் பொத்தானை அழுத்திப் பார்க்கலாம்.</p>
+        <div class="sid-calendar-section-head">
+            <div>
+                <h2>மாதத்தின் நாட்கள்</h2>
+                <p>மாதத் தேதிகள் சித்தறியல் விதிப்படி. திதி உள்ளூர் சூரிய உதய நேரத்திற்குரியது. கருவோட்டக் குறியீடுகள் திட்ட விதிப்படி.</p>
+            </div>
+            <span>{{(end_inclusive - calendar.start).days + 1}} நாட்கள்</span>
+        </div>
         <div class="sid-calendar-legend" aria-label="நாட்காட்டிக் குறியீடுகள்">
-            <span><span aria-hidden="true">✦</span> கருவோட்டத் தொடக்கம்</span>
-            <span><span aria-hidden="true">◆</span> கருவோட்ட முடிவு</span>
+            <span><span aria-hidden="true">✦</span> கருவோட்டம் தொடக்கம்</span>
+            <span><span aria-hidden="true">◆</span> கருவோட்டம் முடிவு</span>
             <span><span aria-hidden="true">🌑</span> அமாவாசை</span>
             <span><span aria-hidden="true">🌕</span> பௌர்ணமி</span>
-            <span>மீண்டும் = அதிக திதி</span>
-            <span>விடுபட்டது = க்ஷய திதி</span>
+            <span>மீண்டும் · அதிக திதி</span>
+            <span>விடுபட்டது · க்ஷய திதி</span>
         </div>
+        <p class="sid-calendar-mobile-hint">நேர விவரத்தைப் பார்க்க ஒவ்வொரு நாள் அட்டையின் பொத்தானைத் தட்டவும்.</p>
         <div class="sid-calendar-grid" role="table" aria-label="{{calendar.month_name}} {{calendar.year}} மாத நாட்கள்">
             <div class="sid-calendar-weekdays" role="row">
                 {% for weekday in weekdays %}<div role="columnheader">{{weekday}}</div>{% endfor %}
@@ -62,11 +73,14 @@
                         {% if day %}
                             {% set detail = almanac[day.gregorian] %}
                             {% set markers = window_markers.get(day.gregorian, ()) %}
-                            <div class="sid-calendar-day {% if day.gregorian == today %}is-today{% endif %}" role="cell" {% if day.gregorian == today %}aria-current="date"{% endif %}>
+                            <div class="sid-calendar-day {% if day.gregorian == today %}is-today{% endif %} {% if markers|selectattr('boundary', 'equalto', 'start')|list %}has-window-start{% endif %} {% if markers|selectattr('boundary', 'equalto', 'end')|list %}has-window-end{% endif %}" role="cell" {% if day.gregorian == today %}aria-current="date"{% endif %}>
                                 <div class="sid-card-face sid-card-front" data-sid-front>
-                                    <span class="sid-calendar-weekday">{{weekdays[(day.gregorian.weekday() + 1) % 7]}}</span>
-                                    <span class="sid-calendar-day-number">{{day.day}}</span>
-                                    <time class="sid-calendar-gregorian" datetime="{{day.gregorian.isoformat()}}">{{day.gregorian.strftime('%d %b %Y')}}</time>
+                                    <div class="sid-calendar-day-head">
+                                        <span class="sid-calendar-day-number">{{day.day}}</span>
+                                        <span class="sid-calendar-weekday">{{weekdays[(day.gregorian.weekday() + 1) % 7]}}</span>
+                                        <time class="sid-calendar-gregorian" datetime="{{day.gregorian.isoformat()}}">{{day.gregorian.strftime('%d %b %Y')}}</time>
+                                    </div>
+                                    <span class="sid-calendar-solar">{{day.month_name}} {{day.day}}</span>
                                     <span class="sid-calendar-tithi">{{detail.tithi_label or 'திதி கிடைக்கவில்லை'}}</span>
                                     {% if detail.repeated_tithi %}<span class="sid-calendar-tithi-note">மீண்டும்: {{detail.tithi_label}}</span>{% endif %}
                                     {% for skipped in detail.skipped_tithis %}<span class="sid-calendar-tithi-note">விடுபட்டது: {{skipped}}</span>{% endfor %}
