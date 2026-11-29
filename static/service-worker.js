@@ -1,8 +1,11 @@
-const SHELL_CACHE = 'karuvottam-shell-v2';
+const SHELL_CACHE = 'karuvottam-shell-v3';
 const SHELL_ASSETS = [
   '/static/offline.html',
   '/static/offline-lang.js',
   '/static/style.css',
+  '/static/brand/karuvottam-artwork.png',
+  '/static/icons/ui-icons.svg',
+  '/static/icons/favicon.svg',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png'
 ];

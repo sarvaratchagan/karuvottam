@@ -6,22 +6,23 @@
     <meta name="theme-color" content="#245f3d">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/static/icons/icon-192.png" sizes="192x192" type="image/png">
     <script src="/static/pwa.js" defer></script>
+    <script src="/static/sidhariyal-calendar.js" defer></script>
     <title>மழை முன்னறிவிப்பு நாட்காட்டி</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="research-page">
+<body class="research-page forecast-design-page">
 <a class="skip-link" href="#main-content">முக்கிய உள்ளடக்கத்திற்குச் செல்ல</a>
 {% from '_research_header.html' import research_header with context %}
 {{research_header('prediction', 'மழை முன்னறிவிப்பு நாட்காட்டி', year)}}
 <main class="wrap forecast-page" id="main-content" tabindex="-1">
     <header class="forecast-header page-intro">
         <div>
-            <div class="eyebrow">ஆதார நிலை தெளிவாகக் காட்டப்படுகிறது</div>
-            <h1>{{'ஆடி' if mode=='aadi' else 'மார்கழி'}} அடிப்படையிலான {{days}} நாள் முன்னறிவிப்பு</h1>
-            <p>{{timeline.prediction_start.strftime('%d-%m-%Y')}} முதல்
-                {{timeline.prediction_end.strftime('%d-%m-%Y')}} வரை · உள்ளூர் தேதிகள்</p>
+            <div class="eyebrow">ஆய்வு வெளியீடு · {{year}}</div>
+            <h1>மழை முன்னறிவிப்பு காலண்டர்</h1>
+            <p><span>{{'ஆடி அடிப்படையிலான 180 நாள் முன்னறிவிப்பு' if mode == 'aadi' else 'மார்கழி அடிப்படையிலான 140 நாள் முன்னறிவிப்பு'}}</span> · {{timeline.prediction_start.strftime('%d-%m-%Y')}} முதல் {{timeline.prediction_end.strftime('%d-%m-%Y')}} வரை</p>
         </div>
         <a class="button-link" href="/prediction.csv?year={{year}}&mode={{mode}}{{selected_location.query}}">CSV பதிவிறக்கம்</a>
     </header>
@@ -29,6 +30,7 @@
     {% if ui_notice %}<section class="warnings" role="status"><p>{{ui_notice}}</p></section>{% endif %}
 
     <nav class="forecast-controls" aria-label="முன்னறிவிப்பு காட்சி கட்டுப்பாடுகள்">
+        <span class="forecast-control-label">கருவோட்ட மூலம்</span>
         <div class="tab-group" aria-label="கருவோட்ட மூலம்">
             <a class="tab {{'active' if mode == 'aadi' else ''}}"
                {% if mode == 'aadi' %}aria-current="page"{% endif %}
@@ -37,6 +39,7 @@
                {% if mode == 'margazhi' %}aria-current="page"{% endif %}
                href="/prediction?year={{year}}&mode=margazhi&view={{forecast_calendar.mode}}{{selected_location.query}}">மார்கழி · 140 நாள்</a>
         </div>
+        <span class="forecast-control-label">காட்சி</span>
         <div class="tab-group" aria-label="காலண்டர் அளவு">
             {% for view_key, view_label in [('day', 'நாள்'), ('week', 'வாரம்'), ('month', 'மாதம்')] %}
                 <a class="tab {{'active' if forecast_calendar.mode == view_key else ''}}"
@@ -47,11 +50,12 @@
     </nav>
 
     <section class="forecast-guardrail" role="status">
-        <p>{{selected_location.name}}</p>
+        <span class="forecast-guardrail-icon" aria-hidden="true">⚗</span>
         <div>
-            <b>{{'தரவு இல்லை' if timeline.status == 'no_data' else 'ஆராய்ச்சி நிலை'}}</b>
+            <b>அறிவியல் ஆய்வு நெறிமுறை · {{'தரவு இல்லை' if timeline.status == 'no_data' else 'ஆராய்ச்சி நிலை'}}</b>
             <p>அளவுத்திருத்த ஆதாரம் போதாததால் நிகழ்தகவு வெளியிடப்படவில்லை. மழை அளவு மாதிரி இல்லாததால்
                 மழை வகையும் உருவாக்கப்படவில்லை; கற்பனை மதிப்புகள் காட்டப்படாது.</p>
+            <small>{{selected_location.name}} · {{timeline.prediction_start.strftime('%d-%m-%Y')}} – {{timeline.prediction_end.strftime('%d-%m-%Y')}}</small>
         </div>
         <span class="pill {{'pill-warning' if timeline.status == 'no_data' else 'pill-info'}}">
             தரம்: {{timeline.quality_flag|quality_tamil}}
@@ -83,8 +87,8 @@
                 </tbody>
             </table>
         </div>
-    {% else %}
-        <section class="forecast-period-grid" aria-label="{{'வார' if forecast_calendar.mode == 'week' else 'மாத'}} முன்னறிவிப்பு">
+    {% elif forecast_calendar.mode == 'week' %}
+        <section class="forecast-period-grid" aria-label="வார முன்னறிவிப்பு">
             {% for period in forecast_calendar.periods %}
                 <article class="forecast-period-card">
                     <div class="period-title">
@@ -101,6 +105,113 @@
                     </dl>
                 </article>
             {% endfor %}
+        </section>
+    {% else %}
+        <section class="forecast-month-panel" aria-labelledby="forecast-month-title">
+            <div class="forecast-month-toolbar">
+                <div>
+                    <span class="month-kicker">மாதக் காலண்டர் · Monthly calendar</span>
+                    <h2 id="forecast-month-title">{{selected_month.title}}</h2>
+                    <p>{{selected_month.start_date.strftime('%d-%m-%Y')}} முதல்
+                        {{selected_month.end_date.strftime('%d-%m-%Y')}} வரை ·
+                        {{selected_month.entries|length}} வெளியீட்டு நாட்கள்</p>
+                </div>
+                <nav class="month-step-nav" aria-label="மாத வழிசெலுத்தல்">
+                    {% if previous_month %}
+                        <a href="/prediction?year={{year}}&mode={{mode}}&view=month&month={{previous_month.key}}{{selected_location.query}}">
+                            <small>முந்தைய மாதம்</small><b>{{previous_month.title}}</b>
+                        </a>
+                    {% endif %}
+                    <span class="month-current"><small>தேர்ந்தெடுத்த மாதம்</small><b>{{selected_month.title}}</b></span>
+                    {% if next_month %}
+                        <a href="/prediction?year={{year}}&mode={{mode}}&view=month&month={{next_month.key}}{{selected_location.query}}">
+                            <small>அடுத்த மாதம்</small><b>{{next_month.title}}</b>
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+
+            <nav class="month-jump-list" aria-label="கிடைக்கும் மாதங்கள்">
+                {% for period in forecast_calendar.periods %}
+                    <a class="{{'active' if period.key == selected_month.key else ''}}"
+                       {% if period.key == selected_month.key %}aria-current="date"{% endif %}
+                       href="/prediction?year={{year}}&mode={{mode}}&view=month&month={{period.key}}{{selected_location.query}}">{{period.title}}</a>
+                {% endfor %}
+            </nav>
+
+            <div class="forecast-month-legend" aria-label="காலண்டர் அடையாளக் குறியீடுகள்">
+                <b>அடையாளக் குறியீடுகள்</b>
+                <span><i class="legend-state legend-missing"></i>தரவு இல்லை</span>
+                <span><i class="legend-state legend-research"></i>ஆராய்ச்சி நிலை</span>
+                <span><i class="legend-state legend-verified"></i>சரிபார்க்கப்பட்டது</span>
+                <span><i class="legend-range-start"></i>வெளியீட்டுத் தொடக்கம்</span>
+                <span><i class="legend-range-end"></i>வெளியீட்டு முடிவு</span>
+            </div>
+
+            <div class="forecast-month-weekdays" aria-hidden="true">
+                {% for tamil, english in [('ஞாயிறு', 'Sun'), ('திங்கள்', 'Mon'), ('செவ்வாய்', 'Tue'), ('புதன்', 'Wed'), ('வியாழன்', 'Thu'), ('வெள்ளி', 'Fri'), ('சனி', 'Sat')] %}
+                    <div>{{tamil}}<small>{{english}}</small></div>
+                {% endfor %}
+            </div>
+
+            {% set leading_days = (selected_month.start_date.weekday() + 1) % 7 %}
+            {% set used_cells = leading_days + (selected_month.entries|length) %}
+            {% set trailing_days = (7 - (used_cells % 7)) % 7 %}
+            <div class="forecast-month-grid">
+                {% for _ in range(leading_days) %}<div class="month-blank" aria-hidden="true"></div>{% endfor %}
+                {% for item in selected_month.entries %}
+                    {% set entry = item.forecast %}
+                    {% set detail = monthly_almanac[entry.target_date] %}
+                    <article class="month-day-card month-status-{{entry.status}} {{'range-start' if entry.target_date == timeline.prediction_start else ''}} {{'range-end' if entry.target_date == timeline.prediction_end else ''}}"
+                             data-calendar-card aria-label="{{entry.target_date.strftime('%d-%m-%Y')}} · {{item.status_tamil}}">
+                        <div class="month-card-face month-card-front" data-sid-front>
+                            <div class="month-day-topline">
+                                <h3>{{entry.target_date.day}}</h3>
+                                <time datetime="{{entry.target_date.isoformat()}}">{{entry.target_date.strftime('%d %b')}}</time>
+                            </div>
+                            <p class="month-tamil-date"><strong>{{item.tamil_month_name}}</strong> {{item.tamil_day}}</p>
+                            <span class="month-tithi">{{detail.tithi_label or 'திதி கிடைக்கவில்லை'}}</span>
+                            {% if detail.repeated_tithi %}<span class="month-tithi-note">மீண்டும் · {{detail.tithi_label}}</span>{% endif %}
+                            {% for skipped in detail.skipped_tithis %}<span class="month-tithi-note warning">விடுபட்டது · {{skipped}}</span>{% endfor %}
+                            {% for phase in detail.phases %}<span class="month-phase"><span aria-hidden="true">{{'🌑' if phase.name == 'அமாவாசை' else '🌕'}}</span> {{phase.name}} · {{phase.instant.strftime('%H:%M')}}</span>{% endfor %}
+                            {% if entry.target_date == timeline.prediction_start %}<span class="month-range-label start">✦ வெளியீட்டுத் தொடக்கம்</span>{% endif %}
+                            {% if entry.target_date == timeline.prediction_end %}<span class="month-range-label end">◆ வெளியீட்டு முடிவு</span>{% endif %}
+                            <div class="month-card-actions">
+                                <span class="month-sunrise"><abbr title="சூரிய உதயம்">சூ.உ</abbr>: {{detail.sunrise.strftime('%H:%M') if detail.sunrise else '—'}}</span>
+                                <button type="button" class="month-detail-button" data-sid-open aria-expanded="false"
+                                        aria-controls="month-details-{{entry.target_date.isoformat()}}" aria-label="{{item.tamil_month_name}} {{item.tamil_day}} நேர விவரம் காண">நேர விவரம் <span aria-hidden="true">◉</span></button>
+                            </div>
+                        </div>
+                        <div class="month-card-face month-card-back" id="month-details-{{entry.target_date.isoformat()}}" data-sid-back hidden>
+                            <div class="month-detail-heading"><b>{{item.tamil_month_name}} {{item.tamil_day}}</b><time datetime="{{entry.target_date.isoformat()}}">{{entry.target_date.strftime('%d %b %Y')}}</time></div>
+                            <span class="month-tithi">{{detail.tithi_label or 'திதி கிடைக்கவில்லை'}}</span>
+                            <dl class="month-time-details">
+                                <div><dt>திதி முடிவு</dt><dd>{{detail.tithi_end.strftime('%H:%M' if detail.tithi_end and detail.tithi_end.date() == entry.target_date else '%d %b %H:%M') if detail.tithi_end else '—'}}</dd></div>
+                                <div><dt>புலர்வு / சாய்வு</dt><dd>{{detail.dawn.strftime('%H:%M') if detail.dawn else '—'}} / {{detail.dusk.strftime('%H:%M') if detail.dusk else '—'}}</dd></div>
+                                <div><dt>உதயம் / அஸ்தமனம்</dt><dd>{{detail.sunrise.strftime('%H:%M') if detail.sunrise else '—'}} / {{detail.sunset.strftime('%H:%M') if detail.sunset else '—'}}</dd></div>
+                                <div><dt>ஆய்வு மதிப்பெண்</dt><dd>{{entry.research_score if entry.research_score is not none else '—'}}</dd></div>
+                                <div><dt>மழை வகை</dt><dd>{{item.category_tamil}}</dd></div>
+                                <div><dt>நிகழ்தகவு</dt><dd>{{'%g%%'|format(entry.rain_probability_pct) if entry.rain_probability_pct is not none else '—'}}</dd></div>
+                            </dl>
+                            <div class="month-day-status-row"><span class="month-day-status">{{item.status_tamil}}</span><span>நாள் {{entry.day_number}}</span></div>
+                            <button type="button" class="month-detail-button month-detail-close" data-sid-close aria-label="{{item.tamil_month_name}} {{item.tamil_day}} காலண்டர் முகப்பிற்குத் திரும்பு">திரும்பு</button>
+                        </div>
+                    </article>
+                {% endfor %}
+                {% for _ in range(trailing_days) %}<div class="month-blank" aria-hidden="true"></div>{% endfor %}
+            </div>
+        </section>
+
+        <section class="month-protocol" aria-labelledby="month-protocol-title">
+            <div class="month-protocol-heading">
+                <div><span class="month-kicker">Evidence-first protocol</span><h2 id="month-protocol-title">மாதக் கணக்கீட்டு நெறிமுறை</h2></div>
+                <div class="protocol-badges"><span>{{timeline.timeline_model_version}}</span><span>{{timeline.rule_version}}</span><span>IST</span></div>
+            </div>
+            <div class="month-protocol-grid">
+                <article><h3>கால இணைப்பு</h3><p>மூலச் சாளரம் முடிந்த பின் கணக்கிடப்பட்ட இலக்கு நாட்கள் மட்டுமே இந்த மாதக் கட்டத்தில் காட்டப்படுகின்றன.</p><code>{{timeline.source_window_key}}</code></article>
+                <article><h3>ஆதார வரம்பு</h3><p>ஆய்வு மதிப்பெண் நிகழ்தகவு அல்ல. மழை அளவு மாதிரி அல்லது calibration gate இல்லாத மதிப்புகள் உருவாக்கப்படுவதில்லை.</p><code>{{selected_month.start_date}} / {{selected_month.end_date}}</code></article>
+                <article><h3>தடமறிதல்</h3><p>ஒவ்வொரு நாளும் அதே rule, score, category மற்றும் timeline பதிப்புகளுடன் CSV வெளியீட்டுக்குத் தடமறியக்கூடியது.</p><code>{{timeline.score_model_version}} · {{timeline.category_threshold_version}}</code></article>
+            </div>
         </section>
     {% endif %}
 

@@ -57,8 +57,13 @@ def test_calendar_groups_complete_day_week_and_month_views():
     assert len(week.periods[-1].entries) == 5
     assert len(month.periods) == 7
     assert month.periods[0].title == 'டிசம்பர் 2026'
+    assert month.periods[0].key == '2026-12'
     assert month.periods[-1].title == 'ஜூன் 2027'
+    assert month.periods[-1].key == '2027-06'
     assert sum(len(period.entries) for period in month.periods) == 180
+    assert month.entries[0].tamil_month_name == 'தை'
+    assert month.entries[0].tamil_day == 1
+    assert month.entries[0].tamil_year == 2026
     assert all(period.probability_display is None for period in week.periods)
     assert week.periods[0].no_data_days == 7
 

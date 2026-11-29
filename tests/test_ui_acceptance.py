@@ -95,6 +95,8 @@ class AccessibilityAuditParser(HTMLParser):
         elif tag == 'th' and attributes.get('scope') not in {'col', 'row'}:
             self.th_without_scope += 1
         elif tag == 'svg':
+            if attributes.get('aria-hidden') == 'true' and attributes.get('tabindex') in {None, '-1'}:
+                return
             if attributes.get('role') != 'img' or not (
                 attributes.get('aria-label') or attributes.get('aria-labelledby')
             ):

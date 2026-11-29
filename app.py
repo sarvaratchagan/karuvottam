@@ -763,6 +763,46 @@ def prediction():
     profile = selected_location_profile()
     timeline, forecast_input = build_prediction_context(year, mode, profile)
     forecast_calendar = ForecastCalendarService(profile.calendar_rule).build(timeline, view_mode)
+    selected_month = None
+    previous_month = None
+    next_month = None
+    monthly_almanac = {}
+    if view_mode == 'month':
+        requested_month = request.args.get('month')
+        month_index = 0
+        if requested_month:
+            month_index = next(
+                (
+                    index
+                    for index, period in enumerate(forecast_calendar.periods)
+                    if period.key == requested_month
+                ),
+                -1,
+            )
+            if month_index < 0:
+                add_ui_notice(
+                    'மாதத் தேர்வு செல்லாது; முதல் மாதம் காட்டப்படுகிறது.'
+                )
+                month_index = 0
+        selected_month = forecast_calendar.periods[month_index]
+        if month_index > 0:
+            previous_month = forecast_calendar.periods[month_index - 1]
+        if month_index + 1 < len(forecast_calendar.periods):
+            next_month = forecast_calendar.periods[month_index + 1]
+        elevation = (
+            profile.location.elevation_m
+            if profile.location and profile.location.elevation_m is not None
+            else settings.elevation_m
+        )
+        monthly_almanac = CalendarAlmanac(
+            profile.latitude,
+            profile.longitude,
+            elevation,
+            profile.timezone_name,
+        ).build(
+            selected_month.start_date,
+            selected_month.end_date + timedelta(days=1),
+        )
     return render_template(
         'prediction.html',
         mode=mode,
@@ -773,6 +813,12 @@ def prediction():
         timeline=timeline,
         forecast_calendar=forecast_calendar,
         forecast_input=forecast_input,
+        selected_month=selected_month,
+        previous_month=previous_month,
+        next_month=next_month,
+        monthly_almanac=monthly_almanac,
+        almanac_source=ALMANAC_SOURCE,
+        almanac_version=ALMANAC_VERSION,
     )
 
 
@@ -853,7 +899,8 @@ def calendar_view():
 
 @app.route('/sidhariyal-calendar')
 def sidhariyal_calendar_view():
-    today = date.today()
+    profile = selected_location_profile()
+    today = datetime.now(ZoneInfo(profile.timezone_name)).date()
     calendar_service = SidhariyalCalendar()
     current = calendar_service.from_gregorian(today)
     year = requested_year(current.year)
@@ -866,7 +913,6 @@ def sidhariyal_calendar_view():
         month = current.month if year == current.year else 1
         add_ui_notice('மாதம் செல்லாது; இயல்புநிலை மாதம் காட்டப்படுகிறது.')
     calendar = calendar_service.build(year, month)
-    profile = selected_location_profile()
     elevation = (profile.location.elevation_m if profile.location and
                  profile.location.elevation_m is not None else settings.elevation_m)
     almanac = CalendarAlmanac(profile.latitude, profile.longitude, elevation,
